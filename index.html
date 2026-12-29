@@ -23,31 +23,41 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* controls bar — wraps + vertical scroll on narrow screens, hidden scrollbar */
   .controls {
-    padding: 12px 14px;
-    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding: 10px 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     border-bottom: 1px solid var(--border);
     background: var(--panel);
     position: sticky; top: 0; z-index: 5;
+    max-height: 42vh;              /* never taller than the phone screen */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;         /* Firefox */
   }
+  .controls::-webkit-scrollbar { display: none; }  /* Chrome/Safari */
+
   #search {
     flex: 1 1 200px; min-height: 38px; padding: 0 12px;
     border: 1px solid var(--border); border-radius: 8px;
     background: #fff; color: var(--text); font: inherit; font-size: 13px;
   }
   #search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .filter {
+
+  .filter, .clear, .json-btn {
     min-height: 38px; padding: 0 10px; border-radius: 8px;
     border: 1px solid var(--border); background: #fff; color: var(--text);
     font: inherit; font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap;
   }
-  .filter:active { background: var(--panel2); }
-  .clear {
-    min-height: 38px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: #fff; color: var(--muted);
-    font: inherit; font-size: 12px; cursor: pointer;
+  .filter:active, .clear:active, .json-btn:active { background: var(--panel2); }
+  .clear { color: var(--muted); }
+  .json-btn {
+    color: var(--accent); font-weight: 600;
+    border-color: var(--accent);
+    background: var(--blue-bg);
   }
-  .clear:active { background: var(--panel2); }
 
   main { padding: 8px 14px 40px; }
   .card {
@@ -104,6 +114,7 @@
   .foot { text-align: center; font-size: 11px; color: var(--muted); padding: 20px 14px; }
   .err { text-align: center; padding: 24px 16px; color: var(--red); font-size: 12px; }
   @media (min-width: 720px) {
+    .controls { max-height: none; overflow-y: visible; }
     .card-head { padding: 14px 16px 10px; }
     .links { padding: 0 16px 14px; }
     main { max-width: 900px; margin: 0 auto; }
@@ -121,6 +132,7 @@
     <option value="reimpl">Source-reimpl</option>
   </select>
   <button class="clear" id="clearSearch" type="button" title="Clear search">✕</button>
+  <a class="json-btn" id="jsonBtn" href="https://github.com/igiteam/developer/blob/main/files.json" target="_blank" rel="noopener" title="Open files.json on GitHub to edit">JSON</a>
 </div>
 
 <main id="list"><div class="empty">Loading…</div></main>
@@ -129,6 +141,7 @@
 
 <script>
 const FILES_JSON = "https://raw.githubusercontent.com/igiteam/developer/refs/heads/main/files.json";
+const JSON_EDIT_URL = "https://github.com/igiteam/developer/blob/main/files.json";
 const HOST_LABEL = { wii:"Wii", xbox:"Xbox", "360":"Xbox 360", ps1:"PS1", pc:"PC", n64:"N64", ps2:"PS2", ps3:"PS3" };
 const BTN_CLASS = { "wii-emu":"wii-emu", "psx-emu":"psx-emu", "download":"download" };
 const SEARCH_KEY = "igiteam_developer_search";
@@ -252,7 +265,6 @@ async function load() {
     const wii = PROJECTS.filter(p => p.hostBadge === "wii").length;
     const browser = PROJECTS.filter(p => p.playable).length;
     footEl.textContent = `${total} projects · ${wii} Wii-host · ${browser} runs in browser · loaded from files.json`;
-    // restore search (URL ?search= first, then localStorage)
     searchEl.value = readInitialSearch();
     render();
   } catch (err) {
