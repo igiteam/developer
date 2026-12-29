@@ -1,1 +1,47 @@
 
+{
+  "version": "1.0.0",
+  "repo": "igiteam/developer",
+  "updated": "2026-12-29",
+  "projects": [
+    {
+      "n": 1,
+      "id": "history-channel-battle-for-pacific-wii-mohpsx-moh-underground",
+      "title": "History Channel Battle For Pacific Wii — Medal of Honor PSX / Underground Remake",
+      "source": "Medal of Honor PSX / Underground",
+      "host": "The History Channel: Battle for the Pacific (Wii)",
+      "repo": "history-channel-battle-for-pacific-wii-mohpsx-moh-underground",
+      "playable": true,
+      "tier": "browser",
+      "hostBadge": "wii",
+      "statusBadge": "swap",
+      "statusLabel": "engine-swap",
+      "desc": "A remake of Medal of Honor PSX and Medal of Honor Underground (1999/2000, DreamWorks Interactive), built in The History Channel: Battle for the Pacific Wii. MoH PSX content — missions, models, textures, audio — converted into the Wii host engine, with the Wii pointer's free-aim as the control scheme.",
+      "buttons": [
+        { "type": "wii-emu", "label": "Wii emulator", "url": "https://dolphinweb1.netlify.app/" },
+        { "type": "download", "label": "Download", "url": "https://github.com/igiteam/history-channel-battle-for-pacific-wii-mohpsx-moh-underground/releases" },
+        { "type": "psx-emu", "label": "PSX emulator", "url": "https://emulatorjs.org/" },
+        { "type": "psx-emu", "label": "PSX emulator", "url": "https://www.retrogames.cc/" }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "silent-hill-shattered-memories-wii-alone-in-the-dark-the-new-nightmare",
+      "title": "Silent Hill Shattered Memories Wii — Alone in the Dark: The New Nightmare Remake",
+      "source": "Alone in the Dark: The New Nightmare",
+      "host": "Silent Hill: Shattered Memories (Wii)",
+      "repo": "silent-hill-shattered-memories-wii-alone-in-the-dark-the-new-nightmare",
+      "playable": true,
+      "tier": "browser",
+      "hostBadge": "wii",
+      "statusBadge": "swap",
+      "statusLabel": "engine-swap",
+      "desc": "Translating The New Nightmare's Shadow Island mansion and flashlight-driven creature encounters into Shattered Memories's over-the-shoulder Wii flashlight and motion-control exploration.",
+      "buttons": [
+        { "type": "wii-emu", "label": "Wii emulator", "url": "https://dolphinweb1.netlify.app/" },
+        { "type": "download", "label": "Download", "url": "https://github.com/igiteam/silent-hill-shattered-memories-wii-alone-in-the-dark-the-new-nightmare/releases" },
+        { "type": "psx-emu", "label": "PSX emulator", "url": "https://emulatorjs.org/" }
+      ]
+    }
+  ]
+}
