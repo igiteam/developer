@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>IGI Team — 82 Game Remake Projects (Catalog)</title>
+<title>IGI Team — Game Remake Projects</title>
 <style>
   :root {
     --bg:#ffffff; --panel:#f6f8fa; --panel2:#eaeef2; --border:#d0d7de;
@@ -22,8 +22,6 @@
     -webkit-font-smoothing:antialiased;
     padding-bottom: env(safe-area-inset-bottom);
   }
-
-  /* header */
   header {
     padding: 14px 14px 10px;
     background: var(--panel);
@@ -38,8 +36,6 @@
     border: 1px solid var(--border); background: var(--panel2); color: var(--muted);
   }
   .chip b { color: var(--text); }
-
-  /* controls */
   .controls { padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   #search {
     flex: 1 1 200px; min-height: 36px; padding: 0 10px;
@@ -52,19 +48,13 @@
     border: 1px solid var(--border); background: #fff; color: var(--text);
     font: inherit; font-size: 12px; cursor: pointer;
   }
-  .filter:active { background: var(--panel2); }
-
-  /* list */
   main { padding: 4px 14px 40px; }
   .card {
     border: 1px solid var(--border); border-radius: 12px;
     background: #fff; margin-bottom: 10px; overflow: hidden;
   }
   .card.playable { border-color: #b4dfc0; }
-  .card-head {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding: 12px 12px 8px;
-  }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 8px; }
   .card-num {
     flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
     background: var(--panel2); color: var(--muted);
@@ -89,7 +79,6 @@
   .badge.swap { color: var(--muted); }
   .badge.play { color: var(--green); background: var(--green-bg); border-color:#b4dfc0; }
   .badge.nobuild { color: var(--red); background: var(--red-bg); border-color:#f5b5b0; }
-
   .links { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 12px; }
   .link {
     font-size: 11px; font-weight: 600; text-decoration: none;
@@ -98,11 +87,11 @@
   }
   .link:active { background: var(--panel2); }
   .link.play-link { background: #1f883d; border-color: #1f883d; color: #fff; }
+  .link.wii-emu { background: var(--green-bg); border-color:#b4dfc0; color: var(--green); }
+  .link.psx-emu { background: var(--purple-bg); border-color:#d8b9ff; color: var(--purple); }
+  .link.download { background: var(--blue-bg); border-color:#b6e3ff; color: var(--accent); }
   .link.disabled { color: var(--muted); background: var(--panel2); border-style: dashed; cursor: default; }
-
-  .card-desc {
-    padding: 0 12px 12px; font-size: 12px; color: var(--muted); display: none;
-  }
+  .card-desc { padding: 0 12px 12px; font-size: 12px; color: var(--muted); display: none; }
   .card.expanded .card-desc { display: block; }
   .card-desc p { margin: 0; }
   .toggle-desc {
@@ -110,10 +99,9 @@
     background: none; border: 0; color: var(--accent);
     padding: 0 12px 10px; cursor: pointer;
   }
-
   .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
   .foot { text-align: center; font-size: 11px; color: var(--muted); padding: 20px 14px; }
-
+  .err { text-align: center; padding: 24px 16px; color: var(--red); font-size: 12px; }
   @media (min-width: 720px) {
     .card-head { padding: 14px 16px 10px; }
     .links { padding: 0 16px 14px; }
@@ -126,12 +114,7 @@
 <header>
   <h1>IGI Team — Game Remake Projects</h1>
   <div class="sub">The 82 remake projects, tier-sorted by what can run today</div>
-  <div class="fleet">
-    <span class="chip"><b>82</b> projects</span>
-    <span class="chip"><b>10</b> shown (test)</span>
-    <span class="chip"><b>10</b> Wii-host</span>
-    <span class="chip"><b>17</b> runs in browser</span>
-  </div>
+  <div class="fleet" id="fleet"></div>
 </header>
 
 <div class="controls">
@@ -144,161 +127,27 @@
   </select>
 </div>
 
-<main id="list"></main>
+<main id="list"><div class="empty">Loading…</div></main>
 
-<div class="foot">
-  Test catalog — 10 of 82 projects. Battle for the Pacific (Wii → MoH PSX) is #1.
-</div>
+<div class="foot" id="foot"></div>
 
 <script>
-const PROJECTS = [
-  {
-    n: 1,
-    title: "History Channel Battle For Pacific Wii — Medal of Honor PSX / Underground Remake",
-    source: "Medal of Honor PSX / Underground",
-    host: "The History Channel: Battle for the Pacific (Wii)",
-    repo: "history-channel-battle-for-pacific-wii-mohpsx-moh-underground",
-    playable: true,
-    tier: "browser",
-    hostBadge: "wii",
-    statusBadge: "swap",
-    statusLabel: "engine-swap",
-    desc: "A remake of Medal of Honor PSX and Medal of Honor Underground (1999/2000, DreamWorks Interactive), built in The History Channel: Battle for the Pacific Wii. MoH PSX content — missions, models, textures, audio — converted into the Wii host engine, with the Wii pointer's free-aim as the control scheme.",
-    links: { play: true, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 2,
-    title: "Silent Hill Shattered Memories Wii — Alone in the Dark: The New Nightmare Remake",
-    source: "Alone in the Dark: The New Nightmare",
-    host: "Silent Hill: Shattered Memories (Wii)",
-    repo: "silent-hill-shattered-memories-wii-alone-in-the-dark-the-new-nightmare",
-    playable: true,
-    tier: "browser",
-    hostBadge: "wii",
-    statusBadge: "swap",
-    statusLabel: "engine-swap",
-    desc: "Translating The New Nightmare's Shadow Island mansion and flashlight-driven creature encounters into Shattered Memories's over-the-shoulder Wii flashlight and motion-control exploration.",
-    links: { play: true, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 3,
-    title: "Marines Modern Urban Combat Wii — SWAT 3 / DX Twin Arcade Remake",
-    source: "SWAT 3 / DX Twin Arcade",
-    host: "Marines: Modern Urban Combat (Wii)",
-    repo: "marines-modern-urban-combat-wii-swat3-dx-twin-arcade",
-    playable: true,
-    tier: "browser",
-    hostBadge: "wii",
-    statusBadge: "swap",
-    statusLabel: "engine-swap",
-    desc: "Combining SWAT 3's LAPD CQB room-clearing rules of engagement with Wii pointer controls and twin-stick/lightgun arcade pacing.",
-    links: { play: true, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 4,
-    title: "Medal of Honor Vanguard Wii — WW2 Combat: Road to Berlin Remake",
-    source: "WW2 Combat: Road to Berlin",
-    host: "Medal of Honor: Vanguard (Wii)",
-    repo: "medal-of-honor-vanguard-wii-ww2-combat-road-to-berlin",
-    playable: true,
-    tier: "browser",
-    hostBadge: "wii",
-    statusBadge: "swap",
-    statusLabel: "engine-swap",
-    desc: "Upgrading Groove Games' budget Road to Berlin inside Vanguard's Wii motion/airdrop framework.",
-    links: { play: true, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 5,
-    title: "The Conduit Wii — Area 51 2005 Remake",
-    source: "Area 51 (2005)",
-    host: "The Conduit (Wii)",
-    repo: "the-conduit-wii-area51-2005",
-    playable: true,
-    tier: "browser",
-    hostBadge: "wii",
-    statusBadge: "swap",
-    statusLabel: "engine-swap",
-    desc: "Midway's 2005 Area 51 paired with High Voltage's Wii shooter The Conduit — All-Seeing Eye scanner mechanics and full IR pointer aiming.",
-    links: { play: true, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 6,
-    title: "Medal of Honor Allied Assault — Medal of Honor PSX Remake",
-    source: "Medal of Honor PSX",
-    host: "OpenMoHAA (source reimpl)",
-    repo: "openmohaa-medal-of-honor-psx",
-    playable: true,
-    tier: "reimpl",
-    hostBadge: "pc",
-    statusBadge: "reimpl",
-    statusLabel: "source-reimpl",
-    desc: "Using OpenMoHAA (the open-source ioquake3 / F.A.K.K. SDK reimplementation of Medal of Honor: Allied Assault) to bring DreamWorks Interactive's original 1999 PlayStation classic onto PC and macOS.",
-    links: { play: true, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 7,
-    title: "Jedi Knight Dark Forces 2 — Star Wars Episode I–III Remake",
-    source: "Star Wars Episode I–III",
-    host: "OpenJKDF2 (source reimpl)",
-    repo: "openjkdf2-star-wars-episode-i-ii-iii",
-    playable: true,
-    tier: "reimpl",
-    hostBadge: "pc",
-    statusBadge: "reimpl",
-    statusLabel: "source-reimpl",
-    desc: "Using the native C reimplementation of the Jedi Knight: Dark Forces II engine (OpenJKDF2, with modern OpenGL, SDL2, and co-op support) to house a full prequel-trilogy lightsaber and blaster campaign.",
-    links: { play: true, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 8,
-    title: "Halo Campaign Evolved — Halo CE 1–2-3",
-    source: "Halo 1–2–3",
-    host: "Halo: Combat Evolved (Xbox)",
-    repo: "halo-ce-123",
-    playable: false,
-    tier: "stream",
-    hostBadge: "xbox",
-    statusBadge: "recomp",
-    statusLabel: "recomp",
-    desc: "Consolidating the original Bungie trilogy's campaigns and sandbox feel into the Halo CE engine framework.",
-    links: { play: false, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 9,
-    title: "Grand Theft Auto IV — The Getaway PSX Remake",
-    source: "The Getaway (PSX)",
-    host: "Grand Theft Auto IV (RAGE)",
-    repo: "gtaiv-the-getaway-psx",
-    playable: false,
-    tier: "stream",
-    hostBadge: "360",
-    statusBadge: "swap",
-    statusLabel: "engine-swap",
-    desc: "The Getaway (originally developed for PS1 before shifting to PS2) — gritty, HUD-less London streets and realistic driving, brought into GTA IV's RAGE/Euphoria engine.",
-    links: { play: false, download: true, readme: true, tree: true, images: true, videos: true }
-  },
-  {
-    n: 10,
-    title: "Operation Flashpoint — Project IGI Remake",
-    source: "Project IGI",
-    host: "Operation Flashpoint: Cold War Crisis",
-    repo: "openofpcwc-projectigi",
-    playable: false,
-    tier: "reimpl",
-    hostBadge: "pc",
-    statusBadge: "reimpl",
-    statusLabel: "source-reimpl",
-    desc: "Project IGI's stealth infiltration maps rebuilt in Operation Flashpoint's sandbox — massive outdoor terrain, bullet drop, and unforgiving tactical pacing.",
-    links: { play: false, download: true, readme: true, tree: true, images: true, videos: true }
-  }
-];
+const FILES_JSON = "https://raw.githubusercontent.com/igiteam/developer/refs/heads/main/files.json";
+const HOST_LABEL = { wii:"Wii", xbox:"Xbox", "360":"Xbox 360", ps1:"PS1", pc:"PC", n64:"N64", ps2:"PS2", ps3:"PS3" };
+const BTN_CLASS = { "wii-emu":"wii-emu", "psx-emu":"psx-emu", "download":"download" };
 
-const HOST_LABEL = { wii:"Wii", xbox:"Xbox", "360":"Xbox 360", ps1:"PS1", pc:"PC" };
+let PROJECTS = [];
+let META = {};
 
 const listEl = document.getElementById("list");
 const searchEl = document.getElementById("search");
 const tierEl = document.getElementById("tierFilter");
+const fleetEl = document.getElementById("fleet");
+const footEl = document.getElementById("foot");
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
 
 function render() {
   const q = (searchEl.value || "").toLowerCase().trim();
@@ -308,18 +157,17 @@ function render() {
     if (q && !(p.title + " " + p.source + " " + p.host + " " + p.repo).toLowerCase().includes(q)) return false;
     return true;
   });
-
-  if (!rows.length) {
-    listEl.innerHTML = '<div class="empty">No projects match.</div>';
-    return;
-  }
-
+  if (!rows.length) { listEl.innerHTML = '<div class="empty">No projects match.</div>'; return; }
   listEl.innerHTML = rows.map(p => {
     const repoUrl = "https://github.com/igiteam/" + p.repo;
     const pagesUrl = "https://igiteam.github.io/" + p.repo + "/";
     const playLink = p.playable
       ? `<a class="link play-link" href="${pagesUrl}" target="_blank" rel="noopener">▶ Play</a>`
       : `<span class="link disabled">no build yet</span>`;
+    const extra = (p.buttons || []).map(b => {
+      const cls = BTN_CLASS[b.type] || "";
+      return `<a class="link ${cls}" href="${b.url}" target="_blank" rel="noopener">${esc(b.label)}</a>`;
+    }).join("");
     const badge = `<span class="badge ${p.hostBadge}">${HOST_LABEL[p.hostBadge] || p.hostBadge}</span>`
       + `<span class="badge ${p.statusBadge}">${p.statusLabel}</span>`
       + (p.playable ? `<span class="badge play">runs in browser</span>` : `<span class="badge nobuild">no build</span>`);
@@ -335,8 +183,9 @@ function render() {
       </div>
       <div class="links">
         ${playLink}
+        ${extra}
         <a class="link" href="${repoUrl}" target="_blank" rel="noopener">GitHub</a>
-        <a class="link" href="${repoUrl}/releases" target="_blank" rel="noopener">Download</a>
+        <a class="link" href="${repoUrl}/releases" target="_blank" rel="noopener">Releases</a>
         <a class="link" href="https://readme.macosxjs.com/?url=${encodeURIComponent(repoUrl + "/blob/HEAD/README.md")}" target="_blank" rel="noopener">README</a>
         <a class="link" href="https://treegit.macosxjs.com/?url=${encodeURIComponent(repoUrl)}" target="_blank" rel="noopener">Tree</a>
         <a class="link" href="https://gitimages.macosxjs.com/?url=${encodeURIComponent(repoUrl)}" target="_blank" rel="noopener">Images</a>
@@ -346,10 +195,6 @@ function render() {
       <div class="card-desc"><p>${esc(p.desc)}</p></div>
     </article>`;
   }).join("");
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 }
 
 listEl.addEventListener("click", (e) => {
@@ -362,7 +207,29 @@ listEl.addEventListener("click", (e) => {
 
 searchEl.addEventListener("input", render);
 tierEl.addEventListener("change", render);
-render();
+
+async function load() {
+  try {
+    const r = await fetch(FILES_JSON, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    PROJECTS = data.projects || [];
+    META = data;
+    const total = PROJECTS.length;
+    const wii = PROJECTS.filter(p => p.hostBadge === "wii").length;
+    const browser = PROJECTS.filter(p => p.playable).length;
+    fleetEl.innerHTML = `<span class="chip"><b>${total}</b> projects</span>`
+      + `<span class="chip"><b>${wii}</b> Wii-host</span>`
+      + `<span class="chip"><b>${browser}</b> runs in browser</span>`;
+    footEl.textContent = `${total} projects · loaded from files.json · repo ${data.repo || ""}`;
+    render();
+  } catch (err) {
+    listEl.innerHTML = `<div class="err">Could not load files.json: ${esc(err.message)}</div>`;
+    footEl.textContent = "files.json load failed";
+  }
+}
+
+load();
 </script>
 </body>
 </html>
