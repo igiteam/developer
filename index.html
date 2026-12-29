@@ -22,33 +22,34 @@
     -webkit-font-smoothing:antialiased;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  header {
-    padding: 14px 14px 10px;
-    background: var(--panel);
+
+  .controls {
+    padding: 12px 14px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     border-bottom: 1px solid var(--border);
+    background: var(--panel);
     position: sticky; top: 0; z-index: 5;
   }
-  header h1 { font-size: 16px; margin: 0 0 3px; font-weight: 700; }
-  .sub { font-size: 12px; color: var(--muted); }
-  .fleet { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .chip {
-    font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--panel2); color: var(--muted);
-  }
-  .chip b { color: var(--text); }
-  .controls { padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   #search {
-    flex: 1 1 200px; min-height: 36px; padding: 0 10px;
+    flex: 1 1 200px; min-height: 38px; padding: 0 12px;
     border: 1px solid var(--border); border-radius: 8px;
     background: #fff; color: var(--text); font: inherit; font-size: 13px;
   }
   #search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .filter {
-    min-height: 36px; padding: 0 10px; border-radius: 8px;
+    min-height: 38px; padding: 0 10px; border-radius: 8px;
     border: 1px solid var(--border); background: #fff; color: var(--text);
     font: inherit; font-size: 12px; cursor: pointer;
   }
-  main { padding: 4px 14px 40px; }
+  .filter:active { background: var(--panel2); }
+  .clear {
+    min-height: 38px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .clear:active { background: var(--panel2); }
+
+  main { padding: 8px 14px 40px; }
   .card {
     border: 1px solid var(--border); border-radius: 12px;
     background: #fff; margin-bottom: 10px; overflow: hidden;
@@ -111,20 +112,15 @@
 </head>
 <body>
 
-<header>
-  <h1>IGI Team — Game Remake Projects</h1>
-  <div class="sub">The 82 remake projects, tier-sorted by what can run today</div>
-  <div class="fleet" id="fleet"></div>
-</header>
-
 <div class="controls">
-  <input id="search" type="search" placeholder="Search projects, engines, sources…" aria-label="Search projects">
+  <input id="search" type="search" placeholder="Search projects, engines, sources…" aria-label="Search projects" autocomplete="off">
   <select class="filter" id="tierFilter" aria-label="Filter by tier">
     <option value="all">All tiers</option>
     <option value="browser">Runs in browser</option>
     <option value="stream">Server-stream / recomp</option>
     <option value="reimpl">Source-reimpl</option>
   </select>
+  <button class="clear" id="clearSearch" type="button" title="Clear search">✕</button>
 </div>
 
 <main id="list"><div class="empty">Loading…</div></main>
@@ -135,6 +131,7 @@
 const FILES_JSON = "https://raw.githubusercontent.com/igiteam/developer/refs/heads/main/files.json";
 const HOST_LABEL = { wii:"Wii", xbox:"Xbox", "360":"Xbox 360", ps1:"PS1", pc:"PC", n64:"N64", ps2:"PS2", ps3:"PS3" };
 const BTN_CLASS = { "wii-emu":"wii-emu", "psx-emu":"psx-emu", "download":"download" };
+const SEARCH_KEY = "igiteam_developer_search";
 
 let PROJECTS = [];
 let META = {};
@@ -142,8 +139,8 @@ let META = {};
 const listEl = document.getElementById("list");
 const searchEl = document.getElementById("search");
 const tierEl = document.getElementById("tierFilter");
-const fleetEl = document.getElementById("fleet");
 const footEl = document.getElementById("foot");
+const clearBtn = document.getElementById("clearSearch");
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -197,6 +194,26 @@ function render() {
   }).join("");
 }
 
+/* ---- search persistence + URL ?search= ---- */
+
+function setSearchURL(q) {
+  const u = new URL(location.href);
+  if (q) u.searchParams.set("search", q);
+  else u.searchParams.delete("search");
+  history.replaceState(null, "", u.toString());
+}
+
+function persistSearch(q) {
+  try { localStorage.setItem(SEARCH_KEY, q); } catch (e) {}
+}
+
+function readInitialSearch() {
+  const params = new URLSearchParams(location.search);
+  const fromUrl = params.get("search");
+  if (fromUrl !== null) return fromUrl;
+  try { return localStorage.getItem(SEARCH_KEY) || ""; } catch (e) { return ""; }
+}
+
 listEl.addEventListener("click", (e) => {
   const btn = e.target.closest(".toggle-desc");
   if (!btn) return;
@@ -205,23 +222,38 @@ listEl.addEventListener("click", (e) => {
   btn.textContent = card.classList.contains("expanded") ? "Hide description ▴" : "Show description ▾";
 });
 
-searchEl.addEventListener("input", render);
+searchEl.addEventListener("input", () => {
+  const q = searchEl.value.trim();
+  persistSearch(searchEl.value);
+  setSearchURL(q);
+  render();
+});
+
 tierEl.addEventListener("change", render);
+
+clearBtn.addEventListener("click", () => {
+  searchEl.value = "";
+  persistSearch("");
+  setSearchURL("");
+  render();
+  searchEl.focus();
+});
 
 async function load() {
   try {
     const r = await fetch(FILES_JSON, { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const data = await r.json();
+    const text = await r.text();
+    if (!text.trim()) throw new Error("files.json is empty");
+    const data = JSON.parse(text);
     PROJECTS = data.projects || [];
     META = data;
     const total = PROJECTS.length;
     const wii = PROJECTS.filter(p => p.hostBadge === "wii").length;
     const browser = PROJECTS.filter(p => p.playable).length;
-    fleetEl.innerHTML = `<span class="chip"><b>${total}</b> projects</span>`
-      + `<span class="chip"><b>${wii}</b> Wii-host</span>`
-      + `<span class="chip"><b>${browser}</b> runs in browser</span>`;
-    footEl.textContent = `${total} projects · loaded from files.json · repo ${data.repo || ""}`;
+    footEl.textContent = `${total} projects · ${wii} Wii-host · ${browser} runs in browser · loaded from files.json`;
+    // restore search (URL ?search= first, then localStorage)
+    searchEl.value = readInitialSearch();
     render();
   } catch (err) {
     listEl.innerHTML = `<div class="err">Could not load files.json: ${esc(err.message)}</div>`;
