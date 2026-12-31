@@ -23,7 +23,7 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* controls bar — single horizontal scroll line, max 42px, no visible scrollbar */
+  /* controls bar — single horizontal scroll line, 42px, no visible scrollbar */
   .controls {
     padding: 0 12px;
     height: 42px;
@@ -122,8 +122,8 @@
   .foot { text-align: center; font-size: 11px; color: var(--muted); padding: 20px 14px; }
   .err { text-align: center; padding: 24px 16px; color: var(--red); font-size: 12px; }
 
-  /* ===== GALLERY VIEW ===== */
-  .gallery-row {
+  /* ===== EMU VIEW (autoflow image rows) ===== */
+  .emu-row {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(140px, 1fr);
@@ -132,13 +132,13 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .gallery-row::-webkit-scrollbar { display: none; }
-  .gallery-row .gcell { min-width: 0; }
-  .gallery-row .gcell img {
+  .emu-row::-webkit-scrollbar { display: none; }
+  .emu-row .ecell { min-width: 0; }
+  .emu-row .ecell img {
     width: 100%; height: auto; display: block;
     border-radius: 8px; border: 0.5px solid #d0d7de;
   }
-  .gallery-row .grepo {
+  .emu-row .erepo {
     display: flex; align-items: center;
     font-size: 11px; font-weight: 600; color: var(--accent);
     word-break: break-all; padding: 6px 8px;
@@ -165,7 +165,7 @@
   </select>
   <button class="clear" id="clearSearch" type="button" title="Clear search">✕</button>
   <button class="view-btn active" id="viewList" type="button" title="List view">List</button>
-  <button class="view-btn" id="viewGallery" type="button" title="Gallery view">Gallery</button>
+  <button class="view-btn" id="viewEmu" type="button" title="Emu view">Emu</button>
   <a class="json-btn" id="jsonBtn" href="https://github.com/igiteam/developer/blob/main/files.json" target="_blank" rel="noopener" title="Open files.json on GitHub to edit">JSON</a>
 </div>
 
@@ -182,7 +182,7 @@ const SEARCH_KEY = "igiteam_developer_search";
 
 let PROJECTS = [];
 let META = {};
-let currentView = "list";   // "list" | "gallery"
+let currentView = "list";   // "list" | "emu"
 
 const listEl = document.getElementById("list");
 const searchEl = document.getElementById("search");
@@ -190,7 +190,7 @@ const tierEl = document.getElementById("tierFilter");
 const footEl = document.getElementById("foot");
 const clearBtn = document.getElementById("clearSearch");
 const viewListBtn = document.getElementById("viewList");
-const viewGalleryBtn = document.getElementById("viewGallery");
+const viewEmuBtn = document.getElementById("viewEmu");
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -246,15 +246,15 @@ function renderList(rows) {
   }).join("");
 }
 
-function renderGallery(rows) {
+function renderEmu(rows) {
   listEl.innerHTML = rows.map(p => {
     const repoUrl = "https://github.com/igiteam/" + p.repo;
-    let cells = `<a class="grepo" href="${repoUrl}" target="_blank" rel="noopener">${esc(p.repo)}</a>`;
+    let cells = `<a class="erepo" href="${repoUrl}" target="_blank" rel="noopener">${esc(p.repo)}</a>`;
     (p.buttons || []).forEach(b => {
       if (!b.image) return;
-      cells += `<div class="gcell"><a href="${taburlUrl(b)}" target="_blank" rel="noopener"><img src="${esc(b.image)}" alt="${esc(b.label)}" loading="lazy"></a></div>`;
+      cells += `<div class="ecell"><a href="${taburlUrl(b)}" target="_blank" rel="noopener"><img src="${esc(b.image)}" alt="${esc(b.label)}" loading="lazy"></a></div>`;
     });
-    return `<div class="gallery-row">${cells}</div>`;
+    return `<div class="emu-row">${cells}</div>`;
   }).join("");
 }
 
@@ -267,7 +267,7 @@ function render() {
     return true;
   });
   if (!rows.length) { listEl.innerHTML = '<div class="empty">No projects match.</div>'; return; }
-  if (currentView === "gallery") renderGallery(rows);
+  if (currentView === "emu") renderEmu(rows);
   else renderList(rows);
 }
 
@@ -308,12 +308,12 @@ clearBtn.addEventListener("click", () => {
 
 viewListBtn.addEventListener("click", () => {
   currentView = "list";
-  viewListBtn.classList.add("active"); viewGalleryBtn.classList.remove("active");
+  viewListBtn.classList.add("active"); viewEmuBtn.classList.remove("active");
   render();
 });
-viewGalleryBtn.addEventListener("click", () => {
-  currentView = "gallery";
-  viewGalleryBtn.classList.add("active"); viewListBtn.classList.remove("active");
+viewEmuBtn.addEventListener("click", () => {
+  currentView = "emu";
+  viewEmuBtn.classList.add("active"); viewListBtn.classList.remove("active");
   render();
 });
 
